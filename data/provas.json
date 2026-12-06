@@ -1963,5 +1963,55 @@
         "resultados/2026/medrun/20261018_medrun_geral_10km_mas.pdf"
       ]
     ]
+  },
+  {
+    "id": "20261206_oab-vitoria-da-conquista",
+    "name": "Meia Maratona OAB Vitória da Conquista",
+    "date": "2026-12-06",
+    "year": 2026,
+    "city": "Vitória da Conquista",
+    "state": "BA",
+    "sport": "Corrida",
+    "distances": [
+      "5 km",
+      "10 km",
+      "21 km"
+    ],
+    "format": "CSV",
+    "note": "Resultado geral, faixa etária e categoria.",
+    "results": [
+      {
+        "distance": "5 km / 10 km / 21 km",
+        "category": "Resultado pesquisável",
+        "sex": "",
+        "file": "resultados/2026/oab-vitoria-da-conquista/resultados.csv"
+      }
+    ],
+    "pdfs": [
+      [
+        "5 km · Geral · Feminino",
+        "resultados/2026/oab-vitoria-da-conquista/20261206_oab_geral_5km_fem.pdf"
+      ],
+      [
+        "5 km · Geral · Masculino",
+        "resultados/2026/oab-vitoria-da-conquista/20261206_oab_geral_5km_mas.pdf"
+      ],
+      [
+        "10 km · Geral · Feminino",
+        "resultados/2026/oab-vitoria-da-conquista/20261206_oab_geral_10km_fem.pdf"
+      ],
+      [
+        "10 km · Geral · Masculino",
+        "resultados/2026/oab-vitoria-da-conquista/20261206_oab_geral_10km_mas.pdf"
+      ],
+      [
+        "21 km · Geral · Feminino",
+        "resultados/2026/oab-vitoria-da-conquista/20261206_oab_geral_21km_fem.pdf"
+      ],
+      [
+        "21 km · Geral · Masculino",
+        "resultados/2026/oab-vitoria-da-conquista/20261206_oab_geral_21km_mas.pdf"
+      ]
+    ]
   }
 ]
