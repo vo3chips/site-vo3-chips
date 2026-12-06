@@ -55,7 +55,7 @@ function ensureViewerStyles() {
     .csv-table th,.csv-table td{border:1px solid #b7c0c2;padding:9px 4px;text-align:left;white-space:nowrap;vertical-align:middle}
     .csv-table th{background:#e9eff0;color:#111;font-weight:800;position:sticky;top:0;z-index:1}
     .csv-table tr:nth-child(even){background:#f7f9f9}
-    .csv-mobile-results{display:none}
+    .csv-certificate-button{border:1px solid #315d32;border-radius:5px;background:#eff5eb;color:#183b1a;padding:9px 10px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}.csv-certificate-button:disabled{opacity:.6;cursor:wait}.csv-certificate-button:focus-visible{outline:3px solid #315d32;outline-offset:2px}.csv-certificate-action{padding:12px}.csv-certificate-status{color:#315d32;font-weight:600}.csv-mobile-results{display:none}
     .csv-pagination{display:flex;justify-content:center;align-items:center;gap:14px;margin:16px 0 4px}
     .csv-page-button{min-width:100px;border:1px solid #596568;border-radius:5px;padding:10px 14px;background:#161b1d;color:#fff;font-weight:700;cursor:pointer}
     .csv-page-button:disabled{opacity:.38;cursor:not-allowed}
@@ -84,6 +84,8 @@ function openCSVResult(race, result) {
       <p>Pesquise por número, atleta, equipe, modalidade, sexo, faixa etária, categoria ou cidade.</p>
       <div class="csv-search-box"><label>Buscar resultado<input class="csv-search" type="search" placeholder="Digite qualquer informação do resultado" aria-label="Buscar por número, atleta, equipe, modalidade, sexo, faixa etária, categoria ou cidade"></label></div>
       <p class="csv-count">Carregando resultados…</p>
+      <p>Encontre seu resultado e clique em <strong>Baixar certificado</strong> para salvar o PDF.</p>
+      <p class="csv-certificate-status" role="status" aria-live="polite"></p>
       <div class="csv-table-wrap"><table class="csv-table"><thead></thead><tbody></tbody></table></div>
       <div class="csv-mobile-results" aria-label="Resultados"></div>
       <nav class="csv-pagination" aria-label="Paginação dos resultados">
@@ -107,11 +109,26 @@ function openCSVResult(race, result) {
     const data = parseCSV(text);
     const labels = { 'mod':'MOD', 'sexo':'SEXO', 'col':'COL', 'colocacao':'COL', 'num':'Nº', 'numero':'Nº', 'nº':'Nº', 'atleta':'ATLETA', 'nome':'ATLETA', 'f etaria':'F. ETÁRIA', 'faixa etaria':'F. ETÁRIA', 'c fx':'COL FAIXA', 'categoria faixa':'COL FAIXA', 'col faixa':'COL FAIXA', 'cat':'CAT', 'categoria':'CAT', 'c cat':'COL CAT', 'col cat':'COL CAT', 'equipe':'EQUIPE', 'cidade':'CIDADE', 'ritmo':'RITMO', 'pace':'RITMO', 'tempo':'TEMPO', 't liquido':'T. LÍQUIDO', 't. liquido':'T. LÍQUIDO' };
     const displayHeaders = data.headers.map(h => labels[normalize(h)] || h);
+    const rowIndices = new Map(data.rows.map((row, index) => [row, index]));
+    const certificateButton = row => window.VO3Certificates?.eligible(data.headers, row) ? '<button type="button" class="csv-certificate-button" data-row-index="' + rowIndices.get(row) + '">Baixar certificado</button>' : '';
+    overlay.addEventListener('click', async event => {
+      const button = event.target.closest('.csv-certificate-button');
+      if (!button || button.disabled) return;
+      const row = data.rows[Number(button.dataset.rowIndex)];
+      const status = overlay.querySelector('.csv-certificate-status');
+      button.disabled = true; button.textContent = 'Gerando PDF…'; status.textContent = 'Preparando seu certificado…';
+      try {
+        await window.VO3Certificates.download(race, data.headers, row);
+        status.textContent = 'Certificado pronto. Confira os downloads do seu navegador.';
+      } catch {
+        status.textContent = 'Não foi possível gerar o certificado. Tente novamente.';
+      } finally { button.disabled = false; button.textContent = 'Baixar certificado'; }
+    });
     const columnClasses = displayHeaders.map(h => /atleta|nome/i.test(h) ? 'csv-col-athlete' : /equipe/i.test(h) ? 'csv-col-team' : '');
     const modalityIndex = data.headers.findIndex(h => /^(mod|modalidade|distancia)$/.test(normalize(h)));
     const distance = result.distance || (race.distances && race.distances[0]) || '';
     if (modalityIndex < 0) { const catPos = displayHeaders.findIndex(h => h === 'CAT'); const insertAt = catPos < 0 ? 0 : catPos; displayHeaders.splice(insertAt, 0, 'MOD'); columnClasses.splice(insertAt, 0, ''); }
-    overlay.querySelector('thead').innerHTML = '<tr>' + displayHeaders.map((h, i) => '<th class="' + columnClasses[i] + '">' + escapeHTML(h) + '</th>').join('') + '</tr>';
+    overlay.querySelector('thead').innerHTML = '<tr><th>Certificado</th>' + displayHeaders.map((h, i) => '<th class="' + columnClasses[i] + '">' + escapeHTML(h) + '</th>').join('') + '</tr>';
     const search = overlay.querySelector('.csv-search');
     const searchable = data.headers.map((h, i) => ({h: normalize(h).replace(/\./g, ''), i})).filter(x => /^(num|numero|nº|no|atleta|nome|equipe|mod|modalidade|distancia|sexo|f etaria|faixa etaria|cat|categoria|cidade)$/.test(x.h)).map(x => x.i);
     const numberColumn = data.headers.findIndex(h => /^(num|numero|nº|no)$/.test(normalize(h)));
@@ -139,11 +156,11 @@ function openCSVResult(race, result) {
       const visibleRows = rows.slice(start, start + pageSize);
       overlay.querySelector('tbody').innerHTML = visibleRows.map(row => {
         const values = valuesFor(row);
-        return '<tr>' + values.map((v, i) => '<td class="' + columnClasses[i] + '">' + escapeHTML(v) + '</td>').join('') + '</tr>';
+        return '<tr><td>' + certificateButton(row) + '</td>' + values.map((v, i) => '<td class="' + columnClasses[i] + '">' + escapeHTML(v) + '</td>').join('') + '</tr>';
       }).join('');
       mobileResults.innerHTML = visibleRows.map(row => {
         const values = valuesFor(row);
-        return '<article class="csv-mobile-card">' + values.map((v, i) => '<div class="csv-mobile-row"><div class="csv-mobile-label">' + escapeHTML(displayHeaders[i]) + '</div><div class="csv-mobile-value">' + escapeHTML(v || '—') + '</div></div>').join('') + '</article>';
+        return '<article class="csv-mobile-card">' + values.map((v, i) => '<div class="csv-mobile-row"><div class="csv-mobile-label">' + escapeHTML(displayHeaders[i]) + '</div><div class="csv-mobile-value">' + escapeHTML(v || '—') + '</div></div>').join('') + '<div class="csv-certificate-action">' + certificateButton(row) + '</div></article>';
       }).join('');
       const firstShown = rows.length ? start + 1 : 0;
       const lastShown = Math.min(start + pageSize, rows.length);
