@@ -2013,5 +2013,61 @@
         "resultados/2026/oab-vitoria-da-conquista/20261206_oab_geral_21km_mas.pdf"
       ]
     ]
+  },
+  {
+    "id": "20261213_brutos-trail",
+    "name": "Bruto's Trail 2026",
+    "date": "2026-12-13",
+    "year": 2026,
+    "city": "Ibicuí",
+    "state": "BA",
+    "sport": "Corrida trail",
+    "sports": [
+      "Corrida"
+    ],
+    "distances": [
+      "5 km",
+      "10 km"
+    ],
+    "format": "CSV",
+    "note": "Resultado geral, faixa etária e categorias Infantil, Juvenil e PCD.",
+    "results": [
+      {
+        "distance": "5 km / 10 km",
+        "category": "Resultado pesquisável",
+        "sex": "",
+        "file": "resultados/2026/brutos-trail/resultados.csv"
+      }
+    ],
+    "pdfs": [
+      [
+        "10 km · Geral · Feminino",
+        "resultados/2026/brutos-trail/20261213_brutos_trail_geral_10km_fem.pdf"
+      ],
+      [
+        "10 km · Geral · Masculino",
+        "resultados/2026/brutos-trail/20261213_brutos_trail_geral_10km_mas.pdf"
+      ],
+      [
+        "5 km · Geral · Feminino",
+        "resultados/2026/brutos-trail/20261213_brutos_trail_geral_5km_fem.pdf"
+      ],
+      [
+        "5 km · Geral · Masculino",
+        "resultados/2026/brutos-trail/20261213_brutos_trail_geral_5km_mas.pdf"
+      ],
+      [
+        "5 km · Infantil",
+        "resultados/2026/brutos-trail/20261213_brutos_trail_infantil_5km.pdf"
+      ],
+      [
+        "5 km · Juvenil",
+        "resultados/2026/brutos-trail/20261213_brutos_trail_juvenil_5km.pdf"
+      ],
+      [
+        "5 km · PCD",
+        "resultados/2026/brutos-trail/20261213_brutos_trail_pcd_5km.pdf"
+      ]
+    ]
   }
 ]
